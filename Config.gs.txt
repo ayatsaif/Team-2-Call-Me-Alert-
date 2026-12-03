@@ -1,0 +1,26 @@
+// 1. CONFIGURATION & SETTINGS
+var CONFIG = {
+  SPREADSHEET_ID: "1bItkUGnTO8ERffdgedc-3cwTFPoR88owqt47RhO120k",
+  GEMINI_API_KEY: "sk-v_lEo1CABu-AO1Kf-SnqrA",
+  CHAT_WEBHOOK_URL: "",
+  SHEET_NAMES: {
+    LEDGER: "Callback_Ledger",
+    POLICY: "SLA_Policy",
+    DIRECTORY: "Team_Directory",
+    MATRIX: "Edge_Case_Matrix"
+  }
+};
+
+// 2. WEB APP ENDPOINT
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "approve" && e.parameter.caseId) {
+    var result = handleOneClickApproval(e.parameter.caseId);
+    return HtmlService.createHtmlOutput(result.html)
+      .setTitle("Call Me Alert HITL Approval")
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('Call Me Alert | Enterprise Callback Orchestrator')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}

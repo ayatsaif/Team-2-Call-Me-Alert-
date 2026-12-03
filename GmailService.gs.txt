@@ -1,0 +1,31 @@
+// ============================================================================
+// GMAIL SERVICE MODULE
+// ============================================================================
+const GmailService = {
+  fetchSupportThreads: function() {
+    const threads = GmailApp.search('subject:CASE- newer_than:1d', 0, 15);
+    const extractedEmails = [];
+
+    threads.forEach(thread => {
+      const messages = thread.getMessages();
+      const latestMsg = messages[messages.length - 1];
+      extractedEmails.push({
+        threadId: thread.getId(),
+        subject: thread.getFirstMessageSubject(),
+        body: latestMsg.getPlainBody(),
+        sender: latestMsg.getFrom(),
+        recipient: latestMsg.getTo(),
+        date: latestMsg.getDate()
+      });
+    });
+
+    return extractedEmails;
+  },
+
+  sendEscalationEmail: function(managerEmail, subject, body) {
+    const targetEmail = (managerEmail && managerEmail.includes("@"))
+      ? managerEmail
+      : Session.getActiveUser().getEmail();
+    GmailApp.sendEmail(targetEmail, subject, body);
+  }
+};

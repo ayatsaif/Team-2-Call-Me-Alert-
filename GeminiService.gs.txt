@@ -1,0 +1,83 @@
+// ============================================================================
+// GEMINI AI SERVICE MODULE (WITH ZERO-KEY TEST MODE)
+// ============================================================================
+const GeminiService = {
+  analyzeSupportThread: function(emailData, policyText, directoryText) {
+    if (!CONFIG.GEMINI_API_KEY || CONFIG.GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+      return this._localSmartFallback(emailData);
+    }
+
+    const prompt = `
+Analyze this support email into strict JSON.
+Subject: ${emailData.subject} | From: ${emailData.sender} | To: ${emailData.recipient} | Time: ${emailData.date}
+Body: ${emailData.body} | SLA_Policy: ${policyText} | Team_Directory: ${directoryText}
+Return ONLY JSON: {"is_callback":boolean,"case_id":"string","severity":"P1/P2/P3/P4","direction":"Client Request or Agent Promise","commitment_quote":"string","target_deadline":"YYYY-MM-DD HH:mm:ss","is_cancelled":boolean,"is_angry_escalation":boolean,"agent_email":"string","customer_email":"string","manager_email":"string"}
+`;
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
+
+    try {
+      const response = UrlFetchApp.fetch(url, {
+        method: "post",
+        contentType: "application/json",
+        payload: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.0 }
+        })
+      });
+
+      const json = JSON.parse(response.getContentText());
+      return JSON.parse(json.candidates[0].content.parts[0].text);
+    } catch (e) {
+      Logger.log("Gemini Error, switching to fallback: " + e.toString());
+      return this._localSmartFallback(emailData);
+    }
+  },
+
+  _localSmartFallback: function(emailData) {
+    const text = (emailData.subject + " " + emailData.body).toLowerCase();
+    const caseMatch = emailData.subject.match(/CASE-\d+/i);
+    const caseId = caseMatch ? caseMatch[0].toUpperCase() : "CASE-9999";
+
+    if (text.includes("call it a day")) {
+      return { is_callback: false, case_id: caseId };
+    }
+
+    const isCancelled = text.includes("no need for a") || text.includes("email works better");
+    const isAngry = text.includes("still waiting") || text.includes("unacceptable");
+    const isCallback = text.includes("meet") || text.includes("call") || text.includes("ring") || isCancelled || isAngry;
+
+    if (!isCallback) return { is_callback: false, case_id: caseId };
+
+    let severity = "P2";
+    let addHours = 4;
+    if (text.includes("p1") || text.includes("production") || text.includes("urgent")) { severity = "P1"; addHours = 1; }
+    else if (text.includes("p3")) { severity = "P3"; addHours = 12; }
+
+    const deadlineDate = new Date(new Date(emailData.date).getTime() + addHours * 3600000);
+    const formattedDeadline = Utilities.formatDate(deadlineDate, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+
+    const extractEmail = (str) => {
+      const m = str.match(/[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+/);
+      return m ? m[0] : Session.getActiveUser().getEmail();
+    };
+
+    const senderEmail = extractEmail(emailData.sender);
+    const recipientEmail = extractEmail(emailData.recipient);
+    const activeUser = Session.getActiveUser().getEmail();
+
+    return {
+      is_callback: true,
+      case_id: caseId,
+      severity: severity,
+      direction: senderEmail === activeUser ? "Agent Promise" : "Client Request",
+      commitment_quote: emailData.body.substring(0, 120).replace(/\n/g, " ") + "...",
+      target_deadline: formattedDeadline,
+      is_cancelled: isCancelled,
+      is_angry_escalation: isAngry,
+      agent_email: activeUser,
+      customer_email: senderEmail === activeUser ? recipientEmail : senderEmail,
+      manager_email: activeUser
+    };
+  }
+};

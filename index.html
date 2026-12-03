@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Call Me Alert | Enterprise Support Console</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --soft-bg: #f8fafc;
+      --quote-bg: #f8fafc;
+      --alarm-bg: #fffbeb;
+      --alarm-border: #f59e0b;
+      --alarm-text: #78350f;
+      --urgent-row: #fff5f5;
+    }
+
+    body.dark-mode {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --soft-bg: #1e293b;
+      --quote-bg: #182234;
+      --alarm-bg: #291d06;
+      --alarm-border: #d97706;
+      --alarm-text: #fde68a;
+      --urgent-row: #281115;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: white;
+      padding: 20px 28px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .navbar h1 { font-size: 20px; font-weight: 700; }
+    .navbar p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-badge {
+      background: rgba(255,255,255,0.15);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .sync-status-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #d1fae5;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+    .toolbar {
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-chips-bar {
+      background: var(--card);
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .chips-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .chip-btn.urgent-chip.active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    button.action-btn {
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    button.action-btn:hover { opacity: 0.94; }
+    button.action-btn:active { transform: scale(0.99); }
+
+    .btn-blue { background: var(--primary); color: white; }
+    .btn-green { background: #10b981; color: white; }
+    .btn-gray { background: var(--soft-bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-amber { background: #f59e0b; color: white; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+
+    .icon-btn {
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: rgba(26, 115, 232, 0.1);
+    }
+    .icon-btn.delete-icon:hover {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+      color: #dc2626;
+    }
+    .icon-btn.edit-time-icon:hover {
+      border-color: #2563eb;
+      background: rgba(37, 99, 235, 0.14);
+      color: #1d4ed8;
+    }
+
+    .deadline-cell-wrap {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    input, select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .table-box {
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      background: var(--soft-bg);
+      padding: 12px 15px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: top;
+    }
+    tr.row-urgent { background: var(--urgent-row); }
+
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .Open { background: #fef3c7; color: #b45309; }
+    .Resolved { background: #d1fae5; color: #065f46; }
+    .Escalated { background: #fee2e2; color: #b91c1c; }
+    .Cancelled { background: #e5e7eb; color: #374151; }
+
+    .urgency-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .warn-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .case-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .email-line { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .copy-mini {
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-mini:hover { color: var(--text); border-color: var(--primary); }
+
+    .quote {
+      font-style: italic;
+      background: var(--quote-bg);
+      padding: 7px 10px;
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+      max-width: 260px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .quote.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .expand-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      padding: 0;
+    }
+
+    .countdown-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .countdown-urgent {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    #alarmBanner {
+      display: none;
+      background: var(--alarm-bg);
+      border: 2px solid var(--alarm-border);
+      color: var(--alarm-text);
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .alarm-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    .modal-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .modal-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .modal-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .modal-field label { font-size: 12px; font-weight: 600; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .navbar { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div>
+      <h1>🚨 Call Me Alert <span style="font-weight:400; opacity:0.85;">| Enterprise Support Operations</span></h1>
+      <p>Proactive Commitment Detection, Google Meet HITL & Closed-Loop SLA Orchestration</p>
+    </div>
+    <div class="nav-right">
+      <div class="sync-status-pill" id="lastSyncBadge">🕒 Last synced: --:--:--</div>
+      <div class="nav-badge">✨ Gemini Enterprise & Workspace</div>
+    </div>
+  </div>
+
+  <div id="alarmBanner">
+    <div>
+      <strong id="alarmTitle">🔔 Meeting Alert</strong>
+      <div id="alarmDetails" style="font-size:13px; margin-top:3px;"></div>
+    </div>
+    <div class="alarm-actions" id="alarmActionButtons">
+      <button class="action-btn btn-amber btn-xs" onclick="snoozeActiveAlert(2)">💤 Snooze 2m</button>
+      <a id="alarmJoinMeetLink" href="#" target="_blank" class="action-btn btn-green btn-xs" style="display:none; text-decoration:none;">🎥 Join Meet</a>
+      <button class="action-btn btn-amber btn-xs" onclick="testRingtone()">🔊 Test Ringtone</button>
+      <button class="action-btn btn-gray btn-xs" onclick="stopRingtoneAndDismiss()">🔇 Dismiss</button>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('ledger', this)">📊 Live Callback Ledger</button>
+      <button class="tab-btn" onclick="switchTab('matrix', this)">🧠 Edge-Case & Signal Matrix</button>
+    </div>
+    <button class="action-btn btn-gray" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark Mode</button>
+  </div>
+
+  <div id="view-ledger">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Total Commitments</div><div class="kpi-val" id="k-total">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Pending HITL Action</div><div class="kpi-val" id="k-open" style="color:#d97706;">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">Auto-Resolved</div><div class="kpi-val" id="k-res" style="color:#059669;">0</div></div>
+      <div class="kpi-card"><div class="kpi-title">SLA Escalated</div><div class="kpi-val" id="k-esc" style="color:#dc2626;">0</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="action-btn btn-blue" id="scanGmailBtn" onclick="triggerScan()">🔍 1. Scan Gmail & Reconcile</button>
+        <button class="action-btn btn-green" onclick="triggerReconcile()">🔄 2. Calendar Sync & SLA Check</button>
+        <button class="action-btn btn-gray" onclick="loadAllData()">↻ Refresh</button>
+        <button class="action-btn btn-gray" id="autoSyncToggleBtn" onclick="toggleAutoSync()">⏱️ Auto-Sync (1m): ON</button>
+        <button class="action-btn btn-amber" id="soundToggleBtn" onclick="toggleSound()">🔔 Ringtone (10/5/2/1m): ON</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="searchBox" placeholder="Search Case or Email..." onkeyup="filterLedger()">
+        <select id="statusSelect" onchange="syncSelectToChip()">
+          <option value="ALL">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Escalated">Escalated</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-chips-bar">
+      <div class="chips-group" id="quickChips">
+        <button class="chip-btn active" data-chip="ALL" onclick="selectChip('ALL')">All</button>
+        <button class="chip-btn urgent-chip" data-chip="URGENT" onclick="selectChip('URGENT')">🔥 Urgent (&lt;10m)</button>
+        <button class="chip-btn" data-chip="Open" onclick="selectChip('Open')">Open</button>
+        <button class="chip-btn" data-chip="Resolved" onclick="selectChip('Resolved')">Resolved</button>
+        <button class="chip-btn" data-chip="Escalated" onclick="selectChip('Escalated')">Escalated</button>
+        <button class="chip-btn" data-chip="Cancelled" onclick="selectChip('Cancelled')">Cancelled</button>
+      </div>
+      <label class="toggle-label">
+        <input type="checkbox" id="hidePastCompletedChk" onchange="filterLedger()">
+        Hide Past / Completed Meetings
+      </label>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Case ID</th><th>Severity</th><th>Client & Agent</th><th>Direction</th>
+            <th>Commitment Quote</th><th>Target Deadline</th><th>Status</th><th>HITL Action / Meet</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"><tr><td colspan="8" style="text-align:center; padding:25px;">Loading data...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="view-matrix" style="display:none;">
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario ID</th><th>Input Signal Example</th><th>Gemini Extraction Logic</th>
+            <th>SLA Timer Rule</th><th>Calendar Reconciliation</th><th>Expected System Action</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Change Meeting Time Modal (Only updates Meeting Time) -->
+  <div id="editTimeModal" class="modal-backdrop" onclick="if(event.target===this) closeEditTimeModal()">
+    <div class="modal-card">
+      <h3>✏️ Change Meeting Time</h3>
+      <p id="editTimeSubtitle">Update only the scheduled meeting time for this record.</p>
+      <div class="modal-field">
+        <label for="newMeetingTimeInput">New Meeting Date & Time</label>
+        <input type="datetime-local" id="newMeetingTimeInput">
+      </div>
+      <div class="modal-footer">
+        <button class="action-btn btn-gray btn-xs" onclick="closeEditTimeModal()">Cancel</button>
+        <button class="action-btn btn-blue btn-xs" onclick="saveManualMeetingTime()">💾 Save Time</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const DEFAULT_TITLE = document.title;
+    let ledgerRows = [];
+    let autoSyncEnabled = true;
+    let autoSyncTimerId = null;
+    let alarmWatcherTimerId = null;
+    let isScanInProgress = false;
+    let soundEnabled = true;
+    let activeRingInterval = null;
+    let audioCtx = null;
+    let activeChipFilter = 'ALL';
+    let currentActiveAlert = null;
+    let editingRowIndex = null;
+    const expandedQuotes = new Set();
+
+    const SCAN_INTERVAL_MS = 1 * 60 * 1000;
+    const ALARM_CHECK_MS = 1000;
+    const ALERT_THRESHOLDS_MIN = [10, 5, 2, 1];
+    const firedAlerts = new Set();
+
+    window.onload = function() {
+      applySavedTheme();
+      loadAllData();
+      startAutoSyncLoop();
+      startMeetingAlarmWatcher();
+    };
+
+    function applySavedTheme() {
+      try {
+        const saved = localStorage.getItem('callMeAlertTheme');
+        if (saved === 'dark') {
+          document.body.classList.add('dark-mode');
+          const btn = document.getElementById('themeToggleBtn');
+          if (btn) btn.innerText = '☀️ Light Mode';
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.innerText = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+      try {
+        localStorage.setItem('callMeAlertTheme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function updateLastSyncedBadge() {
+      const el = document.getElementById('lastSyncBadge');
+      if (!el) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      el.innerText = `🕒 Last synced: ${timeStr}`;
+    }
+
+    function startAutoSyncLoop() {
+      stopAutoSyncLoop();
+      if (!autoSyncEnabled) return;
+      autoSyncTimerId = setInterval(function() {
+        if (!autoSyncEnabled || document.hidden || isScanInProgress) return;
+        runGmailScanSync(true);
+      }, SCAN_INTERVAL_MS);
+    }
+
+    function stopAutoSyncLoop() {
+      if (autoSyncTimerId !== null) {
+        clearInterval(autoSyncTimerId);
+        autoSyncTimerId = null;
+      }
+    }
+
+    function startMeetingAlarmWatcher() {
+      if (alarmWatcherTimerId !== null) {
+        clearInterval(alarmWatcherTimerId);
+      }
+      alarmWatcherTimerId = setInterval(checkUpcomingMeetings, ALARM_CHECK_MS);
+    }
+
+    function parseMeetingDeadline(rawDeadline) {
+      if (!rawDeadline) return { date: null, warning: 'Missing deadline' };
+      const trimmed = String(rawDeadline).trim();
+      if (!trimmed) return { date: null, warning: 'Blank deadline' };
+
+      const nativeDate = new Date(trimmed);
+      if (!isNaN(nativeDate.getTime())) {
+        return { date: nativeDate, warning: '' };
+      }
+
+      const isoLike = trimmed.replace(' ', 'T');
+      const fallbackDate = new Date(isoLike);
+      if (!isNaN(fallbackDate.getTime())) {
+        return { date: fallbackDate, warning: '' };
+      }
+
+      const timeMatch = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (timeMatch) {
+        let hours = parseInt(timeMatch[1], 10);
+        const mins = parseInt(timeMatch[2], 10);
+        const secs = timeMatch[3] ? parseInt(timeMatch[3], 10) : 0;
+        const meridiem = timeMatch[4] ? timeMatch[4].toUpperCase() : null;
+        if (hours > 23 || mins > 59 || secs > 59) {
+          return { date: null, warning: 'Invalid time value' };
+        }
+        if (meridiem === 'PM' && hours < 12) hours += 12;
+        if (meridiem === 'AM' && hours === 12) hours = 0;
+        const now = new Date();
+        return {
+          date: new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, mins, secs),
+          warning: 'Assumed today (time-only format)'
+        };
+      }
+
+      return { date: null, warning: 'Unrecognized date format' };
+    }
+
+    function formatDateForSheet(dt) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+    }
+
+    function formatDateForInput(dt) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    }
+
+    function openEditTimeModal(rowIndex) {
+      const row = ledgerRows[rowIndex];
+      if (!row) return;
+      editingRowIndex = rowIndex;
+      const caseId = row[0] || 'CASE';
+      const parsed = parseMeetingDeadline(row[7]);
+      const baseDate = parsed.date || new Date(Date.now() + 10 * 60000);
+
+      document.getElementById('editTimeSubtitle').innerText = `Case ${caseId} (${row[2] || 'Client'}) — Change meeting time only.`;
+      document.getElementById('newMeetingTimeInput').value = formatDateForInput(baseDate);
+      document.getElementById('editTimeModal').style.display = 'flex';
+    }
+
+    function closeEditTimeModal() {
+      editingRowIndex = null;
+      document.getElementById('editTimeModal').style.display = 'none';
+    }
+
+    function saveManualMeetingTime() {
+      if (editingRowIndex === null || !ledgerRows[editingRowIndex]) return;
+      const inputVal = document.getElementById('newMeetingTimeInput').value;
+      if (!inputVal) {
+        showToast('⚠️ Please select a valid meeting time');
+        return;
+      }
+
+      const selectedDate = new Date(inputVal);
+      if (isNaN(selectedDate.getTime())) {
+        showToast('⚠️ Invalid date/time');
+        return;
+      }
+
+      const formattedTime = formatDateForSheet(selectedDate);
+      const targetRow = ledgerRows[editingRowIndex];
+      const caseId = targetRow[0];
+      targetRow[7] = formattedTime;
+
+      const idxToSave = editingRowIndex;
+      closeEditTimeModal();
+      filterLedger();
+      checkUpcomingMeetings();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.updateMeetingDeadlineByCaseId === 'function') {
+        google.script.run
+          .withFailureHandler(() => showToast(`🕒 Updated ${caseId} meeting time to ${formattedTime} (local view)`))
+          .withSuccessHandler(() => {
+            showToast(`✅ Meeting time updated for ${caseId}: ${formattedTime}`);
+            loadAllData();
+          })
+          .updateMeetingDeadlineByCaseId(caseId, formattedTime, idxToSave + 2);
+      } else {
+        showToast(`✅ Meeting time updated for ${caseId}: ${formattedTime}`);
+      }
+    }
+
+    function deleteEntireRow(rowIndex) {
+      const row = ledgerRows[rowIndex];
+      if (!row) return;
+      const caseId = row[0] || 'this row';
+      const confirmed = confirm(`Are you sure you want to delete the entire row for ${caseId} (${row[2] || 'Client'})?`);
+      if (!confirmed) return;
+
+      ledgerRows.splice(rowIndex, 1);
+      updateKPIs(ledgerRows);
+      filterLedger();
+      checkUpcomingMeetings();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.deleteLedgerRowByCaseId === 'function') {
+        google.script.run
+          .withFailureHandler(() => showToast(`🗑️ Deleted row for ${caseId} from view`))
+          .withSuccessHandler(() => {
+            showToast(`🗑️ Entire row deleted for ${caseId}`);
+            loadAllData();
+          })
+          .deleteLedgerRowByCaseId(caseId, rowIndex + 2);
+      } else {
+        showToast(`🗑️ Entire row deleted for ${caseId}`);
+      }
+    }
+
+    function getRowPriorityScore(row, now) {
+      const status = String(row[8] || '');
+      const parsed = parseMeetingDeadline(row[7]);
+      const dt = parsed.date;
+      const diffMin = dt ? (dt.getTime() - now.getTime()) / 60000 : null;
+
+      let urgencyLevel = 0;
+      if (status !== 'Cancelled' && status !== 'Resolved' && diffMin !== null) {
+        if (diffMin <= 10 && diffMin >= -30) urgencyLevel = 2;
+        else if (diffMin > 10 && diffMin <= 30) urgencyLevel = 1;
+      }
+
+      let statusRank = 3;
+      if (status === 'Open' || status === 'Escalated') statusRank = 0;
+      else if (status === 'Resolved') statusRank = 1;
+      else if (status === 'Cancelled') statusRank = 2;
+
+      const timeDist = dt ? Math.abs(dt.getTime() - now.getTime()) : Number.MAX_SAFE_INTEGER;
+      return {
+        urgencyLevel,
+        statusRank,
+        timeDist,
+        diffMin,
+        deadlineDate: dt,
+        warning: parsed.warning
+      };
+    }
+
+    function getSortedItems(items) {
+      const now = new Date();
+      return items.slice().sort((a, b) => {
+        const pa = getRowPriorityScore(a.row, now);
+        const pb = getRowPriorityScore(b.row, now);
+        if (pa.urgencyLevel !== pb.urgencyLevel) return pb.urgencyLevel - pa.urgencyLevel;
+        if (pa.statusRank !== pb.statusRank) return pa.statusRank - pb.statusRank;
+        return pa.timeDist - pb.timeDist;
+      });
+    }
+
+    function isRowPastOrCompleted(row, now) {
+      const status = String(row[8] || '');
+      if (status === 'Resolved' || status === 'Cancelled') return true;
+      const parsed = parseMeetingDeadline(row[7]);
+      if (parsed.date && parsed.date.getTime() < now.getTime() - (15 * 60 * 1000)) {
+        return true;
+      }
+      return false;
+    }
+
+    function getDeduplicatedItems(items) {
+      const seen = new Set();
+      return items.filter(item => {
+        const r = item.row;
+        const key = `${String(r[0] || '').trim()}__${String(r[2] || '').trim()}__${String(r[7] || '').trim()}`;
+        if (!key || key === '____') return true;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function checkUpcomingMeetings() {
+      if (!ledgerRows || ledgerRows.length === 0) return;
+      const now = new Date();
+      const dedupedItems = getDeduplicatedItems(ledgerRows.map((row, origIndex) => ({ row, origIndex })));
+      let anyAlertShown = false;
+
+      dedupedItems.forEach(item => {
+        const row = item.row;
+        const caseId = row[0] || 'CASE';
+        const customerEmail = row[2] || 'Customer';
+        const status = row[8] || '';
+        const meetLink = row[10] || '';
+        if (status === 'Cancelled' || status === 'Resolved') return;
+
+        const parsed = parseMeetingDeadline(row[7]);
+        const targetDate = parsed.date;
+        if (!targetDate) return;
+
+        const diffMs = targetDate.getTime() - now.getTime();
+        const remainingMinutesExact = diffMs / 60000;
+
+        ALERT_THRESHOLDS_MIN.forEach(threshold => {
+          const windowMinLow = threshold - (2 / 60);
+          if (remainingMinutesExact <= threshold && remainingMinutesExact > windowMinLow) {
+            const alertKey = `${caseId}__${targetDate.toISOString()}__${threshold}m`;
+            if (!firedAlerts.has(alertKey)) {
+              firedAlerts.add(alertKey);
+              anyAlertShown = true;
+              triggerMeetingReminderAlert(caseId, customerEmail, targetDate, threshold, meetLink);
+            }
+          }
+        });
+      });
+
+      if (!anyAlertShown && currentActiveAlert) {
+        updateTabTitleForAlert(currentActiveAlert.caseId, currentActiveAlert.minutesBefore, currentActiveAlert.targetDate);
+      }
+
+      refreshLiveCountdowns();
+    }
+
+    function updateTabTitleForAlert(caseId, minutesBefore, targetDate) {
+      const now = new Date();
+      const diffSec = Math.max(0, Math.round((targetDate.getTime() - now.getTime()) / 1000));
+      const minsLeft = Math.max(0, Math.ceil(diffSec / 60));
+      const labelMin = minsLeft > 0 ? minsLeft : minutesBefore;
+      document.title = `🔔 (${labelMin}m) ${caseId} | Call Me Alert`;
+    }
+
+    function resetTabTitle() {
+      document.title = DEFAULT_TITLE;
+    }
+
+    function refreshLiveCountdowns() {
+      const now = new Date();
+      document.querySelectorAll('[data-deadline]').forEach(el => {
+        const dtInfo = parseMeetingDeadline(el.getAttribute('data-deadline'));
+        if (!dtInfo.date) {
+          el.innerText = '⚠️ Invalid / Missing Date';
+          el.classList.add('countdown-urgent');
+          return;
+        }
+        const diffSec = Math.round((dtInfo.date.getTime() - now.getTime()) / 1000);
+        if (diffSec > 0) {
+          const m = Math.floor(diffSec / 60);
+          const s = diffSec % 60;
+          el.innerText = `⏳ In ${m}m ${s < 10 ? '0' + s : s}s`;
+          if (m <= 10) el.classList.add('countdown-urgent');
+          else el.classList.remove('countdown-urgent');
+        } else {
+          el.innerText = '⏰ Meeting time reached / passed';
+          el.classList.add('countdown-urgent');
+        }
+      });
+    }
+
+    function triggerMeetingReminderAlert(caseId, customerEmail, targetDate, minutesBefore, meetLink) {
+      const formattedTime = targetDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msg = `🔔 ${caseId} (${customerEmail}) meeting at ${formattedTime} is in ${minutesBefore} min!`;
+
+      currentActiveAlert = {
+        caseId,
+        customerEmail,
+        targetDate,
+        minutesBefore,
+        meetLink: meetLink || ''
+      };
+
+      document.getElementById('alarmBanner').style.display = 'flex';
+      document.getElementById('alarmTitle').innerText = `🔔 Meeting Reminder: ${minutesBefore} Minute(s) Left!`;
+      document.getElementById('alarmDetails').innerText = `Case ${caseId} with ${customerEmail} — Scheduled for ${formattedTime}.`;
+
+      const joinBtn = document.getElementById('alarmJoinMeetLink');
+      if (meetLink && String(meetLink).trim().startsWith('http')) {
+        joinBtn.href = String(meetLink).trim();
+        joinBtn.style.display = 'inline-flex';
+      } else {
+        joinBtn.style.display = 'none';
+      }
+
+      updateTabTitleForAlert(caseId, minutesBefore, targetDate);
+      showToast(msg);
+
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification(`Call Me Alert: ${minutesBefore}m until ${caseId}`, {
+            body: `Meeting with ${customerEmail} at ${formattedTime}`
+          });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') {
+              new Notification(`Call Me Alert: ${minutesBefore}m until ${caseId}`, {
+                body: `Meeting with ${customerEmail} at ${formattedTime}`
+              });
+            }
+          });
+        }
+      }
+
+      if (soundEnabled) {
+        startRingtoneLoop(minutesBefore <= 2 ? 3 : 2);
+      }
+    }
+
+    function snoozeActiveAlert(snoozeMinutes) {
+      const mins = snoozeMinutes || 2;
+      stopRingtoneOnly();
+      document.getElementById('alarmBanner').style.display = 'none';
+      resetTabTitle();
+
+      if (currentActiveAlert) {
+        const snoozeTime = new Date(Date.now() + mins * 60000);
+        const snoozeKey = `${currentActiveAlert.caseId}__snooze__${snoozeTime.getTime()}`;
+        const alertRef = Object.assign({}, currentActiveAlert);
+        setTimeout(() => {
+          if (!firedAlerts.has(snoozeKey)) {
+            firedAlerts.add(snoozeKey);
+            triggerMeetingReminderAlert(
+              alertRef.caseId,
+              alertRef.customerEmail,
+              alertRef.targetDate,
+              mins,
+              alertRef.meetLink
+            );
+          }
+        }, mins * 60000);
+      }
+
+      showToast(`💤 Snoozed reminder for ${mins} minute(s)`);
+    }
+
+    function playRingtoneBurst(repeats) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const notes = [880, 1174.66, 880, 1174.66];
+        let offset = 0;
+
+        for (let r = 0; r < repeats; r++) {
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + offset);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.22);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + offset);
+            osc.stop(audioCtx.currentTime + offset + 0.24);
+            offset += (idx === notes.length - 1) ? 0.45 : 0.25;
+          });
+        }
+      } catch (e) {}
+    }
+
+    function startRingtoneLoop(repeats) {
+      stopRingtoneOnly();
+      playRingtoneBurst(repeats || 2);
+      let cycles = 1;
+      activeRingInterval = setInterval(() => {
+        if (!soundEnabled || cycles >= 4) {
+          stopRingtoneOnly();
+          return;
+        }
+        playRingtoneBurst(2);
+        cycles++;
+      }, 2500);
+    }
+
+    function stopRingtoneOnly() {
+      if (activeRingInterval !== null) {
+        clearInterval(activeRingInterval);
+        activeRingInterval = null;
+      }
+    }
+
+    function stopRingtoneAndDismiss() {
+      stopRingtoneOnly();
+      currentActiveAlert = null;
+      resetTabTitle();
+      document.getElementById('alarmBanner').style.display = 'none';
+    }
+
+    function testRingtone() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass && !audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+      playRingtoneBurst(2);
+      showToast('🔊 Playing reminder ringtone...');
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (soundEnabled) {
+        btn.innerText = '🔔 Ringtone (10/5/2/1m): ON';
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass && !audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+        showToast('🔔 Meeting reminder ringtone enabled (10m, 5m, 2m, 1m)');
+      } else {
+        btn.innerText = '🔕 Ringtone (10/5/2/1m): OFF';
+        stopRingtoneOnly();
+        showToast('🔕 Meeting reminder ringtone muted');
+      }
+    }
+
+    function toggleAutoSync() {
+      autoSyncEnabled = !autoSyncEnabled;
+      const btn = document.getElementById('autoSyncToggleBtn');
+      if (autoSyncEnabled) {
+        btn.innerText = '⏱️ Auto-Sync (1m): ON';
+        startAutoSyncLoop();
+        runGmailScanSync(true);
+        showToast('⏱️ 1-minute Scan & Reconcile auto-sync enabled');
+      } else {
+        btn.innerText = '⏱️ Auto-Sync (1m): OFF';
+        stopAutoSyncLoop();
+        showToast('⏸️ 1-minute Scan & Reconcile auto-sync paused');
+      }
+    }
+
+    function runGmailScanSync(isAuto) {
+      if (isScanInProgress) return;
+      isScanInProgress = true;
+
+      const scanBtn = document.getElementById('scanGmailBtn');
+      const originalBtnText = scanBtn ? scanBtn.innerText : '🔍 1. Scan Gmail & Reconcile';
+      if (scanBtn) {
+        scanBtn.innerText = isAuto ? '🔄 1. Scan & Sync (Auto...)' : '🔄 1. Scan & Syncing...';
+      }
+
+      if (!isAuto) {
+        showToast('🔍 Scanning Gmail & reconciling Calendar/SLA...');
+      }
+
+      google.script.run
+        .withFailureHandler(err => {
+          isScanInProgress = false;
+          if (scanBtn) scanBtn.innerText = originalBtnText;
+          showToast('❌ Error: ' + err.message);
+          loadAllData();
+        })
+        .withSuccessHandler(msg => {
+          runReconcileBackground(isAuto, msg, scanBtn, originalBtnText);
+        })
+        .runEmailDetectionWorkflow();
+    }
+
+    function runReconcileBackground(isAuto, scanMsg, scanBtn, originalBtnText) {
+      if (typeof google.script.run.runReconciliationAndEscalation !== 'function') {
+        isScanInProgress = false;
+        if (scanBtn) scanBtn.innerText = originalBtnText;
+        if (!isAuto) showToast('✅ ' + (scanMsg || 'Gmail scan synced'));
+        loadAllData();
+        return;
+      }
+
+      google.script.run
+        .withFailureHandler(() => {
+          isScanInProgress = false;
+          if (scanBtn) scanBtn.innerText = originalBtnText;
+          if (!isAuto) showToast('✅ ' + (scanMsg || 'Gmail scan synced'));
+          loadAllData();
+        })
+        .withSuccessHandler(recMsg => {
+          isScanInProgress = false;
+          if (scanBtn) scanBtn.innerText = originalBtnText;
+          if (!isAuto) {
+            showToast(`✅ ${scanMsg || 'Scan complete'} | ${recMsg || 'Synced'}`);
+          }
+          loadAllData();
+        })
+        .runReconciliationAndEscalation();
+    }
+
+    function copyToClipboard(text, label) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`📋 Copied ${label || 'value'}`))
+          .catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`📋 Copied ${label || 'value'}`);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function toggleQuoteExpand(quoteKey) {
+      if (expandedQuotes.has(quoteKey)) expandedQuotes.delete(quoteKey);
+      else expandedQuotes.add(quoteKey);
+      filterLedger();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 4000);
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-ledger').style.display = tab === 'ledger' ? 'block' : 'none';
+      document.getElementById('view-matrix').style.display = tab === 'matrix' ? 'block' : 'none';
+    }
+
+    function loadAllData() {
+      google.script.run
+        .withFailureHandler(err => {
+          document.getElementById('ledgerBody').innerHTML = `<tr><td colspan="8" style="color:red; text-align:center; padding:20px;"><b>Connection Error:</b> ${err.message} <button class="action-btn btn-gray btn-xs" onclick="loadAllData()">↻ Retry</button></td></tr>`;
+        })
+        .withSuccessHandler(res => {
+          if (!res) {
+            document.getElementById('ledgerBody').innerHTML = `<tr><td colspan="8" style="color:red; text-align:center; padding:20px;"><b>Error:</b> No response from server. Check permissions.</td></tr>`;
+            return;
+          }
+          if (res.error) {
+            document.getElementById('ledgerBody').innerHTML = `<tr><td colspan="8" style="color:red; text-align:center; padding:20px;"><b>${res.error}</b></td></tr>`;
+            return;
+          }
+          ledgerRows = res.ledger.slice(1);
+          updateLastSyncedBadge();
+          updateKPIs(ledgerRows);
+          filterLedger();
+          renderMatrix(res.matrix.slice(1));
+          checkUpcomingMeetings();
+        })
+        .getAllDashboardData();
+    }
+
+    function updateKPIs(rows) {
+      let o = 0, r = 0, e = 0;
+      rows.forEach(row => {
+        if (row[8] === 'Open') o++;
+        else if (row[8] === 'Resolved') r++;
+        else if (row[8] === 'Escalated') e++;
+      });
+      document.getElementById('k-total').innerText = rows.length;
+      document.getElementById('k-open').innerText = o;
+      document.getElementById('k-res').innerText = r;
+      document.getElementById('k-esc').innerText = e;
+    }
+
+    function selectChip(chipValue) {
+      activeChipFilter = chipValue;
+      document.querySelectorAll('#quickChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-chip') === chipValue);
+      });
+      const sel = document.getElementById('statusSelect');
+      if (sel) {
+        if (chipValue === 'ALL' || chipValue === 'URGENT') sel.value = 'ALL';
+        else sel.value = chipValue;
+      }
+      filterLedger();
+    }
+
+    function syncSelectToChip() {
+      const selVal = document.getElementById('statusSelect').value;
+      activeChipFilter = selVal;
+      document.querySelectorAll('#quickChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-chip') === selVal);
+      });
+      filterLedger();
+    }
+
+    function renderLedger(items) {
+      const tbody = document.getElementById('ledgerBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px;">No matching records found in Callback_Ledger.</td></tr>`;
+        return;
+      }
+
+      const now = new Date();
+      const sortedItems = getSortedItems(items);
+
+      tbody.innerHTML = sortedItems.map((item, idx) => {
+        const r = item.row;
+        const origIndex = item.origIndex;
+        const prio = getRowPriorityScore(r, now);
+        const isUrgent = prio.urgencyLevel === 2;
+        const status = r[8] || 'Open';
+        const meetLink = r[10] ? String(r[10]).trim() : '';
+
+        const deleteBtnHtml = `<button class="icon-btn delete-icon" title="Delete entire row" onclick="deleteEntireRow(${origIndex})">🗑️</button>`;
+        const editTimeBtnHtml = `<button class="icon-btn edit-time-icon" title="Change meeting time" onclick="openEditTimeModal(${origIndex})">✏️</button>`;
+
+        let primaryActionHtml = `<span style="color:var(--muted);">—</span>`;
+        if (status === 'Open') {
+          primaryActionHtml = `<button class="action-btn btn-green" style="padding:5px 10px; font-size:12px;" onclick="approveCase('${r[0]}')">✅ Approve & Meet</button>`;
+        } else if (status === 'Resolved' && meetLink) {
+          primaryActionHtml = `<div style="display:flex; flex-direction:column; gap:5px;">
+            <a href="${meetLink}" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;">🎥 Join Google Meet</a>
+            <button class="copy-mini" onclick="copyToClipboard('${meetLink.replace(/'/g, "\\'")}', 'Meet Link')">📋 Copy Link</button>
+          </div>`;
+        } else if (status === 'Escalated') {
+          primaryActionHtml = `<span style="color:#dc2626; font-weight:600; font-size:12px;">⚠️ Manager Brief Sent</span>`;
+        }
+
+        const actionCell = `<div class="row-actions-group">${primaryActionHtml}${deleteBtnHtml}</div>`;
+
+        const caseIdEsc = String(r[0] || '').replace(/'/g, "\\'");
+        const clientEsc = String(r[2] || '').replace(/'/g, "\\'");
+        const agentEsc = String(r[3] || '').replace(/'/g, "\\'");
+        const safeDeadline = String(r[7] || '').replace(/"/g, '&quot;');
+        const quoteText = String(r[5] || '');
+        const quoteKey = `${r[0] || 'row'}_${origIndex}_${idx}`;
+        const isExpanded = expandedQuotes.has(quoteKey);
+        const isLongQuote = quoteText.length > 95;
+
+        const urgencyBadge = isUrgent
+          ? `<span class="urgency-tag">🔥 URGENT (${prio.diffMin !== null && prio.diffMin > 0 ? Math.ceil(prio.diffMin) + 'm' : 'SLA'})</span>`
+          : '';
+
+        const warningBadge = prio.warning
+          ? `<div class="warn-tag">⚠️ ${prio.warning}</div>`
+          : '';
+
+        return `<tr class="${isUrgent ? 'row-urgent' : ''}">
+          <td>
+            <div class="case-row-top">
+              <b>${r[0]}</b>
+              <button class="copy-mini" onclick="copyToClipboard('${caseIdEsc}', 'Case ID')">Copy</button>
+            </div>
+            ${urgencyBadge}
+          </td>
+          <td><b>${r[1]}</b></td>
+          <td>
+            <div class="email-line">
+              <span><b>Client:</b> ${r[2]}</span>
+              ${r[2] ? `<button class="copy-mini" onclick="copyToClipboard('${clientEsc}', 'Client Email')">Copy</button>` : ''}
+            </div>
+            <div class="email-line" style="font-size:11px; color:var(--muted);">
+              <span><b>Agent:</b> ${r[3]}</span>
+              ${r[3] ? `<button class="copy-mini" onclick="copyToClipboard('${agentEsc}', 'Agent Email')">Copy</button>` : ''}
+            </div>
+          </td>
+          <td>${r[4]}</td>
+          <td>
+            <div class="quote ${!isExpanded && isLongQuote ? 'clamped' : ''}">"${quoteText}"</div>
+            ${isLongQuote ? `<button class="expand-link" onclick="toggleQuoteExpand('${quoteKey}')">${isExpanded ? 'Show less' : 'Show more'}</button>` : ''}
+          </td>
+          <td style="font-size:12px;">
+            <div class="deadline-cell-wrap">
+              <div>
+                <div>${r[7] || '—'}</div>
+                <span class="countdown-pill" data-deadline="${safeDeadline}">⏳ Checking...</span>
+                ${warningBadge}
+              </div>
+              ${editTimeBtnHtml}
+            </div>
+          </td>
+          <td><span class="badge ${status}">${status}</span></td>
+          <td>${actionCell}</td>
+        </tr>`;
+      }).join('');
+      refreshLiveCountdowns();
+    }
+
+    function renderMatrix(rows) {
+      document.getElementById('matrixBody').innerHTML = rows.map(r => `
+        <tr>
+          <td><b>${r[0] || ''}</b></td><td><i>"${r[1] || ''}"</i></td><td>${r[2] || ''}</td>
+          <td>${r[3] || ''}</td><td>${r[4] || ''}</td><td><b>${r[5] || ''}</b></td>
+        </tr>
+      `).join('');
+    }
+
+    function filterLedger() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+      const stSelect = document.getElementById('statusSelect').value;
+      const hidePastCompleted = document.getElementById('hidePastCompletedChk').checked;
+      const now = new Date();
+      const indexedItems = ledgerRows.map((row, origIndex) => ({ row, origIndex }));
+      const dedupedItems = getDeduplicatedItems(indexedItems);
+
+      const filtered = dedupedItems.filter(item => {
+        const r = item.row;
+        const caseMatch = String(r[0] || '').toLowerCase().includes(q);
+        const clientMatch = String(r[2] || '').toLowerCase().includes(q);
+        const agentMatch = String(r[3] || '').toLowerCase().includes(q);
+        const textOk = !q || caseMatch || clientMatch || agentMatch;
+        if (!textOk) return false;
+
+        const rowStatus = String(r[8] || '');
+        if (activeChipFilter === 'URGENT') {
+          const prio = getRowPriorityScore(r, now);
+          if (prio.urgencyLevel < 2) return false;
+        } else if (activeChipFilter !== 'ALL') {
+          if (rowStatus !== activeChipFilter) return false;
+        } else if (stSelect !== 'ALL') {
+          if (rowStatus !== stSelect) return false;
+        }
+
+        if (hidePastCompleted && isRowPastOrCompleted(r, now)) {
+          return false;
+        }
+
+        return true;
+      });
+
+      renderLedger(filtered);
+    }
+
+    function triggerScan() {
+      runGmailScanSync(false);
+    }
+
+    function triggerReconcile() {
+      showToast('🔄 Running Calendar Sync & SLA Escalation check...');
+      google.script.run
+        .withFailureHandler(err => showToast('❌ Error: ' + err.message))
+        .withSuccessHandler(msg => { showToast('✅ ' + msg); loadAllData(); })
+        .runReconciliationAndEscalation();
+    }
+
+    function approveCase(caseId) {
+      showToast(`⏳ Scheduling Google Meet for ${caseId}...`);
+      google.script.run
+        .withFailureHandler(err => showToast('❌ Error: ' + err.message))
+        .withSuccessHandler(() => { showToast(`✅ ${caseId} Scheduled & Resolved!`); loadAllData(); })
+        .handleOneClickApproval(caseId);
+    }
+  </script>
+</body>
+</html>
